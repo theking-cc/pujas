@@ -1,0 +1,23 @@
+{
+  "name": "auction-platform-complete",
+  "version": "1.0.0",
+  "description": "Plataforma de subastas con microservicios",
+  "private": true,
+  "scripts": {
+    "install-all": "npm install && cd api-gateway && npm install && cd ../services/users && npm install && cd ../auctions && npm install && cd ../bids && npm install && cd ../payments && npm install && cd ../socket-server && npm install && cd ../../frontend && npm install",
+    "db:init": "node init-db.js",
+    "db:seed": "node init-db.js --seed",
+    "db:reset": "rm -rf data/auction.db && node init-db.js --seed",
+    "start:gateway": "cd api-gateway && npm start",
+    "start:users": "cd services/users && npm start",
+    "start:auctions": "cd services/auctions && npm start",
+    "start:bids": "cd services/bids && npm start",
+    "start:payments": "cd services/payments && npm start",
+    "start:socket": "cd services/socket-server && npm start",
+    "start:frontend": "cd frontend && npm run dev",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  }
+}

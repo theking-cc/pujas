@@ -1,0 +1,147 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - USERS_SERVICE_URL=http://users:3002
+      - AUCTIONS_SERVICE_URL=http://auctions:3003
+      - BIDS_SERVICE_URL=http://bids:3004
+      - PAYMENTS_SERVICE_URL=http://payments:3005
+      - SOCKET_SERVER_URL=http://socket-server:3006
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      - users
+      - auctions
+      - bids
+      - payments
+      - socket-server
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+  # Users Service
+  users:
+    build:
+      context: ./services/users
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DB_PATH=/app/data/auction.db
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - auction-db:/app/data
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+  # Auctions Service
+  auctions:
+    build:
+      context: ./services/auctions
+      dockerfile: Dockerfile
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - DB_PATH=/app/data/auction.db
+      - JWT_SECRET=${JWT_SECRET}
+      - SOCKET_SERVER_URL=http://socket-server:3006
+    volumes:
+      - auction-db:/app/data
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+  # Bids Service
+  bids:
+    build:
+      context: ./services/bids
+      dockerfile: Dockerfile
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=production
+      - PORT=3004
+      - DB_PATH=/app/data/auction.db
+      - JWT_SECRET=${JWT_SECRET}
+      - SOCKET_SERVER_URL=http://socket-server:3006
+      - AUCTIONS_SERVICE_URL=http://auctions:3003
+    volumes:
+      - auction-db:/app/data
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+  # Payments Service
+  payments:
+    build:
+      context: ./services/payments
+      dockerfile: Dockerfile
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - DB_PATH=/app/data/auction.db
+      - JWT_SECRET=${JWT_SECRET}
+      - MERCADOPAGO_ACCESS_TOKEN=${MERCADOPAGO_ACCESS_TOKEN}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET}
+      - API_GATEWAY_URL=http://api-gateway:3001
+    volumes:
+      - auction-db:/app/data
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+  # Socket Server (WebSocket)
+  socket-server:
+    build:
+      context: ./services/socket-server
+      dockerfile: Dockerfile
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=production
+      - PORT=3006
+      - JWT_SECRET=${JWT_SECRET}
+      - FRONTEND_URL=http://frontend:3000
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - NEXT_PUBLIC_SOCKET_URL=http://localhost:3006
+    depends_on:
+      - api-gateway
+    networks:
+      - auction-network
+    restart: unless-stopped
+
+networks:
+  auction-network:
+    driver: bridge
+
+volumes:
+  auction-db:
+    driver: local

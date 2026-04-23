@@ -1,0 +1,90 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API Gateway",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/api-gateway/server.js",
+      "restart": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/api-gateway",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "Users Service",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/services/users/server.js",
+      "restart": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/services/users",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "Auctions Service",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/services/auctions/server.js",
+      "restart": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/services/auctions",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "Bids Service",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/services/bids/server.js",
+      "restart": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/services/bids",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "Payments Service",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/services/payments/server.js",
+      "restart": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/services/payments",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "Socket Server",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/services/socket-server/server.js",
+      "restart": true,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/services/socket-server",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "All Services",
+      "configurations": [
+        "API Gateway",
+        "Users Service",
+        "Auctions Service",
+        "Bids Service",
+        "Payments Service",
+        "Socket Server"
+      ]
+    }
+  ]
+}
